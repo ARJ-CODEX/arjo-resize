@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ARJO Resize</title>
+<link rel="icon" href="../assets/icon-64.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Open menu" aria-expanded="false" title="Menu">☰</button>
+  <img class="brand-icon" src="../assets/icon-64.png" alt="">
+  <div class="brand-text"><h1>ARJO Resize</h1><p id="statusLine">Batch resize, compress and watermark — offline</p></div>
+  
+</header>
+<div id="backdrop" class="backdrop" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Menu">
+  <div class="drawer-head"><img class="brand-icon" src="../assets/icon-64.png" alt=""><strong>ARJO Resize</strong>
+  <button id="drawerClose" class="icon-btn" aria-label="Close menu">✕</button></div>
+  <nav class="drawer-nav"><button data-view="batch" class="nav-item is-active">Batch resize</button><button data-view="guide" class="nav-item">Guide</button></nav>
+  <div class="arj-menu-foot"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></div>
+</aside>
+<main id="main">
+
+<section id="view-batch" class="view is-active" aria-label="Batch resize">
+  <div id="drop" class="drop" tabindex="0">
+    <p><strong>Drop images here</strong> or</p>
+    <button id="pickBtn" class="btn btn-gold">Choose images…</button>
+    <input id="fileInput" type="file" accept="image/*" multiple hidden>
+    <p class="small">PNG, JPEG, WebP, GIF, BMP, AVIF — up to 200 files, 60 MB each. Nothing leaves this device.</p>
+  </div>
+  <div class="panel" aria-label="Resize settings">
+    <h3>Resize &amp; compress</h3>
+    <div class="form-row">
+      <label>Mode
+        <select id="mode">
+          <option value="maxdim" selected>Longest side at most</option>
+          <option value="percent">Percent of original</option>
+          <option value="width">Exact width (keep aspect)</option>
+          <option value="height">Exact height (keep aspect)</option>
+          <option value="exact">Fit in box / exact size</option>
+        </select></label>
+      <label>Longest side (px)<input id="maxDim" type="number" min="16" max="20000" value="1600"></label>
+      <label>Percent (%)<input id="percent" type="number" min="1" max="400" value="50"></label>
+    </div>
+    <div class="form-row">
+      <label>Width (px)<input id="width" type="number" min="1" max="20000" value="1280"></label>
+      <label>Height (px)<input id="height" type="number" min="1" max="20000" value="960"></label>
+      <label>Output format
+        <select id="format">
+          <option value="jpeg" selected>JPEG (smallest for photos)</option>
+          <option value="webp">WebP</option>
+          <option value="png">PNG (lossless)</option>
+        </select></label>
+      <label>Quality <span id="qualityVal">82</span>
+        <input id="quality" type="range" min="5" max="100" value="82"></label>
+    </div>
+    <div class="form-row">
+      <label class="check"><input id="keepAspect" type="checkbox" checked> Keep aspect in box mode</label>
+      <label class="check"><input id="noUpscale" type="checkbox" checked> Never upscale</label>
+      <label>JPEG background<input id="background" type="color" value="#14100d"></label>
+      <label>Name suffix<input id="suffix" maxlength="40" value="-resized"></label>
+    </div>
+    <h3>Watermark (optional)</h3>
+    <div class="form-row">
+      <label>Text<input id="watermark" maxlength="120" placeholder="e.g. Your name"></label>
+      <label>Position
+        <select id="watermarkPos">
+          <option value="bottom-right" selected>Bottom right</option>
+          <option value="bottom-left">Bottom left</option>
+          <option value="top-right">Top right</option>
+          <option value="top-left">Top left</option>
+          <option value="center">Center</option>
+          <option value="tile">Tiled</option>
+        </select></label>
+      <label>Opacity (%)<input id="watermarkOpacity" type="number" min="5" max="100" value="55"></label>
+      <label>Size (% of short side)<input id="watermarkSize" type="number" min="1" max="20" value="4"></label>
+    </div>
+    <div class="toolbar">
+      <button id="processBtn" class="btn" disabled>Process &amp; save to folder…</button>
+      <button id="clearBtn" class="btn btn-ghost" disabled>Clear list</button>
+      <span id="summary" class="muted grow" role="status"></span>
+    </div>
+    <div class="bar" aria-hidden="true"><div id="progress" class="bar-fill"></div></div>
+  </div>
+  <div class="panel" id="previewPanel" hidden>
+    <h3>Preview (first image, with settings applied)</h3>
+    <img id="preview" class="preview" alt="Preview of first processed image">
+    <p id="previewInfo" class="muted small"></p>
+  </div>
+  <div id="fileList" class="card-list" aria-label="Images"></div>
+</section>
+
+<section id="view-guide" class="view guide" aria-label="Guide">
+<h2>Guide</h2>
+<p>Drop images (or paste), pick a resize mode, format and quality, optionally add a text watermark, then <strong>Process &amp; save to folder…</strong>. Originals are never modified and existing files are never overwritten.</p><p>Modes: longest side, percent, exact width/height, or fit-in-box (with optional stretch). <em>Never upscale</em> is on by default. JPEG flattens transparency onto the chosen background. The preview shows the first image and its exact output size.</p><p>Up to 200 files, 60 MB each. Unreadable files are listed with the reason and skipped while the rest of the batch continues. Everything runs offline.</p>
+</section>
+</main>
+<footer class="arj-footer"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></footer>
+<script src="core.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
